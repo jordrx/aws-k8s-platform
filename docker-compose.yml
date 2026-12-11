@@ -11,6 +11,10 @@ services:
     depends_on:
       - catalog
       - orders
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 10
 
   catalog:
     build: ./services/catalog
