@@ -1,0 +1,26 @@
+# Values for the EKS "dev" environment.
+# The CD pipeline updates the three "tag" lines after each merge on main:
+# that commit is what Argo CD deploys (Git = source of truth).
+image:
+  registry: ACCOUNT_ID.dkr.ecr.eu-west-3.amazonaws.com   # replace with "terraform output ecr_registry"
+  pullPolicy: IfNotPresent
+
+services:
+  gateway:
+    tag: latest
+    replicas: 2
+    env:
+      CATALOG_URL: http://catalog:8000
+      ORDERS_URL: http://orders:8000
+    readinessPath: /health
+  catalog:
+    tag: latest
+    replicas: 2
+    env: {}
+    readinessPath: /health
+  orders:
+    tag: latest
+    replicas: 2
+    env:
+      REDIS_URL: redis://redis:6379/0
+    readinessPath: /ready

@@ -1,0 +1,48 @@
+# Default values, used by the local kind cluster.
+# values-dev.yaml overrides them for EKS (ECR images, more replicas).
+
+image:
+  registry: ""          # empty = local images loaded with "kind load"
+  pullPolicy: IfNotPresent
+
+services:
+  gateway:
+    tag: local
+    replicas: 2
+    env:
+      CATALOG_URL: http://catalog:8000
+      ORDERS_URL: http://orders:8000
+    readinessPath: /health
+  catalog:
+    tag: local
+    replicas: 2
+    env: {}
+    readinessPath: /health
+  orders:
+    tag: local
+    replicas: 2
+    env:
+      REDIS_URL: redis://redis:6379/0
+    readinessPath: /ready
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 192Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 60
+
+ingress:
+  enabled: true
+  className: traefik
+  host: ""              # empty = any host (handy for kind and the AWS load balancer URL)
+
+redis:
+  image: redis:7-alpine

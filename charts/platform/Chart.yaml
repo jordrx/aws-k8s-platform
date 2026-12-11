@@ -1,0 +1,6 @@
+apiVersion: v2
+name: platform
+description: Gateway, catalog and orders microservices with Redis
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

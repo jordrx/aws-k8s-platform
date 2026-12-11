@@ -1,0 +1,99 @@
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    # The bump job commits values-dev.yaml: ignoring it avoids an endless loop.
+    paths-ignore:
+      - "charts/platform/values-dev.yaml"
+      - "**.md"
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-west-3
+
+jobs:
+  # 1. CI: lint, test, build and scan each service, on every push and pull request.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [gateway, catalog, orders]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install ruff pytest httpx -r services/${{ matrix.service }}/requirements.txt
+
+      - name: Lint
+        run: |
+          ruff check services/${{ matrix.service }}
+          ruff format --check services/${{ matrix.service }}
+
+      - name: Unit tests
+        working-directory: services/${{ matrix.service }}
+        run: python -m pytest -q
+
+      - name: Build image
+        run: docker build -t ${{ matrix.service }}:ci services/${{ matrix.service }}
+
+      - name: Scan image (fails on fixable CRITICAL vulnerabilities)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --exit-code 1 --severity CRITICAL --ignore-unfixed \
+            ${{ matrix.service }}:ci
+
+  # 2. CD: push images to ECR, only on main and once AWS_ROLE_ARN is set.
+  push-images:
+    if: github.event_name == 'push' && vars.AWS_ROLE_ARN != ''
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # needed for OIDC: GitHub proves who it is, AWS gives a 1-hour token
+      contents: read
+    strategy:
+      matrix:
+        service: [gateway, catalog, orders]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          IMAGE=$REGISTRY/${{ matrix.service }}
+          docker build -t $IMAGE:${{ github.sha }} -t $IMAGE:latest services/${{ matrix.service }}
+          docker push $IMAGE:${{ github.sha }}
+          docker push $IMAGE:latest
+
+  # 3. GitOps: write the new image tag in Git. Argo CD sees the commit and deploys it.
+  bump-tag:
+    needs: push-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Point values-dev.yaml at this commit
+        run: |
+          sed -i -E "s/^(    tag: ).*/\1${GITHUB_SHA}/" charts/platform/values-dev.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "deploy: images ${GITHUB_SHA::7}"
+          git push

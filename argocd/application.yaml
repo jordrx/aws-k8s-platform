@@ -1,0 +1,23 @@
+# Argo CD watches the Helm chart in this repository and keeps the cluster in sync with it.
+# Apply once: kubectl apply -f argocd/application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/jordrx/aws-k8s-platform.git
+    targetRevision: main
+    path: charts/platform
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true     # delete what was removed from Git
+      selfHeal: true  # undo manual changes made with kubectl

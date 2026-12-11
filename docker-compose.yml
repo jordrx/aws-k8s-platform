@@ -1,0 +1,31 @@
+# Local stack: docker compose up --build
+# Gateway on http://localhost:8080 (try /api/products)
+services:
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8080:8000"
+    environment:
+      CATALOG_URL: http://catalog:8000
+      ORDERS_URL: http://orders:8000
+    depends_on:
+      - catalog
+      - orders
+
+  catalog:
+    build: ./services/catalog
+
+  orders:
+    build: ./services/orders
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
