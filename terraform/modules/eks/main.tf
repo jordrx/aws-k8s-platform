@@ -51,8 +51,8 @@ module "eks" {
   eks_managed_node_groups = {
     default = {
       ami_type       = "AL2023_x86_64_STANDARD"
-      instance_types = ["t3.medium", "t3a.medium"] # two types = better SPOT availability
-      capacity_type  = "SPOT"                      # up to ~70% cheaper, can be reclaimed
+      instance_types = ["m7i-flex.large"] # eligible for the AWS free plan
+      capacity_type  = "ON_DEMAND" # the free plan refuses SPOT
 
       min_size     = 1
       max_size     = 3

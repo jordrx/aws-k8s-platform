@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  AWS_REGION: eu-west-3
+  AWS_REGION: eu-north-1
 
 jobs:
   # 1. CI: lint, test, build and scan each service, on every push and pull request.

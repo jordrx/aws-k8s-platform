@@ -18,7 +18,7 @@ terraform {
 
 variable "region" {
   type    = string
-  default = "eu-west-3" # Paris
+  default = "eu-north-1" # Stockholm
 }
 
 provider "aws" {

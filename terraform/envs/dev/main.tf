@@ -10,9 +10,9 @@ terraform {
   # Remote state created by terraform/bootstrap.
   # Replace the bucket name with the "state_bucket" output of the bootstrap.
   backend "s3" {
-    bucket         = "tfstate-aws-k8s-platform-CHANGE_ME"
+    bucket         = "tfstate-aws-k8s-platform-eac59bb5"
     key            = "envs/dev/terraform.tfstate"
-    region         = "eu-west-3"
+    region         = "eu-north-1"
     dynamodb_table = "tfstate-lock-aws-k8s-platform"
     encrypt        = true
   }

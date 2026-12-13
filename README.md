@@ -12,7 +12,7 @@ flowchart LR
     gha -- OIDC, no keys --> ecr[(Amazon ECR)]
     gha -- bumps image tag --> repo[(Git repo<br/>values-dev.yaml)]
     repo --> argo[Argo CD]
-    subgraph aws[AWS · eu-west-3]
+    subgraph aws[AWS · eu-north-1]
       subgraph vpc[VPC · 2 AZ]
         lb[Load balancer] --> traefik[Traefik ingress]
         subgraph eks[EKS cluster]
