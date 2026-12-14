@@ -58,8 +58,7 @@ addons-eks:  ## Traefik behind an AWS load balancer + metrics-server
 	helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/
 	helm repo update
 	helm upgrade --install metrics-server metrics-server/metrics-server -n kube-system
-	helm upgrade --install traefik traefik/traefik -n traefik --create-namespace \
-	  --set service.type=LoadBalancer
+	helm upgrade --install traefik traefik/traefik -n traefik --create-namespace
 
 argocd-install:  ## Install Argo CD and register the application
 	kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -

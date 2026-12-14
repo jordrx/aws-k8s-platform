@@ -2,7 +2,7 @@
 # The CD pipeline updates the three "tag" lines after each merge on main:
 # that commit is what Argo CD deploys (Git = source of truth).
 image:
-  registry: ACCOUNT_ID.dkr.ecr.eu-north-1.amazonaws.com   # replace with "terraform output ecr_registry"
+  registry: 887074880029.dkr.ecr.eu-north-1.amazonaws.com
   pullPolicy: IfNotPresent
 
 services:

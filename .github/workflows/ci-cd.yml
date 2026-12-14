@@ -2,6 +2,7 @@ name: ci-cd
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
     # The bump job commits values-dev.yaml: ignoring it avoids an endless loop.
