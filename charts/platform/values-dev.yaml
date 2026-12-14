@@ -7,19 +7,19 @@ image:
 
 services:
   gateway:
-    tag: latest
+    tag: f07fd0e4221e148a13f7a00be0a84fec5cc992b7
     replicas: 2
     env:
       CATALOG_URL: http://catalog:8000
       ORDERS_URL: http://orders:8000
     readinessPath: /health
   catalog:
-    tag: latest
+    tag: f07fd0e4221e148a13f7a00be0a84fec5cc992b7
     replicas: 2
     env: {}
     readinessPath: /health
   orders:
-    tag: latest
+    tag: f07fd0e4221e148a13f7a00be0a84fec5cc992b7
     replicas: 2
     env:
       REDIS_URL: redis://redis:6379/0
