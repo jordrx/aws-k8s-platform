@@ -31,7 +31,11 @@ data "aws_iam_policy_document" "trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repo}:ref:refs/heads/main"]
+      values = [
+        "repo:${var.github_repo}:ref:refs/heads/main",
+        # GitHub's newer subject format pins the owner and repo by their immutable IDs.
+        "repo:jordrx@212672629/aws-k8s-platform@1492774456:ref:refs/heads/main",
+      ]
     }
   }
 }
